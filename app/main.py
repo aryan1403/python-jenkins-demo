@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from database import init_db
+from app.db.database import init_db
 import asyncio
 
 app = FastAPI(title="FastAPI + Postgres + Docker")

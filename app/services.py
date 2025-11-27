@@ -1,4 +1,4 @@
-from database import get_session
+from app.db.database import get_session
 from models import Item
 
 async def create_item(name, price, category):

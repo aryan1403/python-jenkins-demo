@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.schemas import UserCreate
 from app.crud.user_crud import create_user, get_users
-from app.database import get_db
+from app.db.database import get_db
 
 router = APIRouter()
 

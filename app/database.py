@@ -1,17 +1,21 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker
-from app.config import settings
+from sqlalchemy.orm import sessionmaker, declarative_base
 
-DATABASE_URL = settings.DB_URL
+DATABASE_URL = "postgresql+asyncpg://postgres:password@db:5432/mydb"
 
-engine = create_async_engine(DATABASE_URL, echo=False, future=True)
-async_session = sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
+engine = create_async_engine(DATABASE_URL, echo=True, future=True)
 
-async def get_db():
-    async with async_session() as session:
-        yield session
+AsyncSessionLocal = sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False
+)
+
+Base = declarative_base()
 
 async def init_db():
     async with engine.begin() as conn:
-        # Create tables automatically
-        await conn.run_sync(settings.Base.metadata.create_all)
+        await conn.run_sync(Base.metadata.create_all)
+
+def get_session():
+    return AsyncSessionLocal()

@@ -1,6 +1,5 @@
 fastapi
-uvicorn
-sqlalchemy
+uvicorn[standard]
+SQLAlchemy==2.0.29
 asyncpg
-pytest
-httpx
+psycopg2-binary

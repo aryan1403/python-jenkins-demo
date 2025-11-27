@@ -1,16 +1,22 @@
 from fastapi import FastAPI
-from app.routers import user_routes, order_routes
-from app.database import init_db
+from database import init_db
+import asyncio
 
-app = FastAPI(title="Complex Python CI/CD App")
+app = FastAPI(title="FastAPI + Postgres + Docker")
 
 @app.on_event("startup")
 async def startup_event():
-    await init_db()
-
-app.include_router(user_routes.router, prefix="/users", tags=["Users"])
-app.include_router(order_routes.router, prefix="/orders", tags=["Orders"])
+    # Retry DB for up to 20 seconds
+    for i in range(10):
+        try:
+            await init_db()
+            print("✅ Database initialized!")
+            break
+        except Exception as e:
+            print(f"⏳ DB not ready: retry {i+1}/10")
+            await asyncio.sleep(2)
 
 @app.get("/")
-def root():
-    return {"message": "CI/CD Python App Running"}
+async def root():
+    return {"message": "API running"}
+
